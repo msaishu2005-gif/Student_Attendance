@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+
+attendance.db
+attendance_report.csv
+
+dataset/
+encodings/
+
+.vscode/
