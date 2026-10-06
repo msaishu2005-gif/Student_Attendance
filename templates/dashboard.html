@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Attendance Dashboard</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+</head>
+
+<body>
+
+<h1>Student Attendance Management</h1>
+
+<h2>Dashboard</h2>
+
+<div class="menu">
+
+    <a href="/register">
+        <button>Register Student</button>
+    </a>
+
+    <a href="/attendance">
+        <button>Mark Attendance</button>
+    </a>
+
+    <a href="/report">
+        <button>View Report</button>
+    </a>
+
+</div>
+
+<h2>Total Students</h2>
+
+<h1>{{ students|length }}</h1>
+
+</body>
+
+</html>
