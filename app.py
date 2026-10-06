@@ -1,22 +1,18 @@
 from flask import Flask, render_template, request, redirect
 
-from database import create_database
-from database import add_student
-from database import get_students
+from database import (
+    create_database,
+    add_student,
+    get_students
+)
 
-from face_capture import capture_faces
-from train_faces import train_faces
-from attendance import mark_attendance
 from report import get_attendance_report
 
 
 app = Flask(__name__)
 
 
-# =========================
-# CREATE DATABASE
-# =========================
-
+# Create database
 create_database()
 
 
@@ -62,17 +58,12 @@ def register():
             phone
         )
 
-        # Capture face
-        capture_faces(register_no)
-
-        # Train face data
-        train_faces()
+        # Face capture is temporarily disabled
+        # because Render server cannot access your computer webcam.
 
         return redirect("/")
 
-    return render_template(
-        "register.html"
-    )
+    return render_template("register.html")
 
 
 # =========================
@@ -82,7 +73,8 @@ def register():
 @app.route("/attendance")
 def attendance_page():
 
-    mark_attendance()
+    # Face recognition is temporarily disabled
+    # on Render.
 
     return redirect("/report")
 
@@ -103,7 +95,7 @@ def report():
 
 
 # =========================
-# RUN FLASK
+# RUN APPLICATION
 # =========================
 
 if __name__ == "__main__":
