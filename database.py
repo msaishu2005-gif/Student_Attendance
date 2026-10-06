@@ -1,45 +1,77 @@
 import sqlite3
 
-def connect_database():
-    return sqlite3.connect("attendance.db")
+DATABASE = "attendance.db"
 
 
-def create_tables():
-    conn = connect_database()
-    cursor = conn.cursor()
+def create_database():
+    connection = sqlite3.connect(DATABASE, timeout=10)
+    cursor = connection.cursor()
 
     cursor.execute("""
-    CREATE TABLE IF NOT EXISTS students (
-        student_id TEXT PRIMARY KEY,
-        name TEXT,
-        department TEXT,
-        year TEXT
-    )
+        CREATE TABLE IF NOT EXISTS students (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            register_no TEXT UNIQUE NOT NULL,
+            department TEXT,
+            year TEXT,
+            semester TEXT,
+            email TEXT,
+            phone TEXT
+        )
     """)
 
     cursor.execute("""
-    CREATE TABLE IF NOT EXISTS attendance (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        student_id TEXT,
-        name TEXT,
-        date TEXT,
-        time TEXT,
-        status TEXT
-    )
+        CREATE TABLE IF NOT EXISTS attendance (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            register_no TEXT,
+            name TEXT,
+            date TEXT,
+            time TEXT,
+            status TEXT
+        )
     """)
 
-    conn.commit()
-    conn.close()
+    connection.commit()
+    connection.close()
 
 
-def add_student(student_id, name, department, year):
-    conn = connect_database()
-    cursor = conn.cursor()
+def add_student(name, register_no, department,
+                year, semester, email, phone):
 
-    cursor.execute("""
-    INSERT INTO students
-    VALUES (?, ?, ?, ?)
-    """, (student_id, name, department, year))
+    connection = sqlite3.connect(DATABASE, timeout=10)
+    cursor = connection.cursor()
 
-    conn.commit()
-    conn.close()
+    try:
+        cursor.execute("""
+            INSERT INTO students
+            (name, register_no, department, year,
+             semester, email, phone)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (
+            name,
+            register_no,
+            department,
+            year,
+            semester,
+            email,
+            phone
+        ))
+
+        connection.commit()
+
+    finally:
+        connection.close()
+
+
+def get_students():
+
+    connection = sqlite3.connect(DATABASE, timeout=10)
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("SELECT * FROM students")
+        students = cursor.fetchall()
+        return students
+
+    finally:
+        connection.close()
