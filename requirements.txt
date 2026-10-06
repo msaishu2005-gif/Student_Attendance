@@ -1,5 +1,2 @@
-Flask
-gunicorn
-opencv-python-headless
-face-recognition
-numpy
+Flask==3.1.3
+gunicorn==26.2.0
