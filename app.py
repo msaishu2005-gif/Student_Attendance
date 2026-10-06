@@ -9,13 +9,24 @@ from train_faces import train_faces
 from attendance import mark_attendance
 from report import get_attendance_report
 
+
 app = Flask(__name__)
+
+
+# =========================
+# CREATE DATABASE
+# =========================
 
 create_database()
 
 
+# =========================
+# HOME / DASHBOARD
+# =========================
+
 @app.route("/")
 def home():
+
     students = get_students()
 
     return render_template(
@@ -23,6 +34,10 @@ def home():
         students=students
     )
 
+
+# =========================
+# STUDENT REGISTRATION
+# =========================
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -47,13 +62,22 @@ def register():
             phone
         )
 
+        # Capture face
         capture_faces(register_no)
+
+        # Train face data
         train_faces()
 
         return redirect("/")
 
-    return render_template("register.html")
+    return render_template(
+        "register.html"
+    )
 
+
+# =========================
+# ATTENDANCE
+# =========================
 
 @app.route("/attendance")
 def attendance_page():
@@ -62,6 +86,10 @@ def attendance_page():
 
     return redirect("/report")
 
+
+# =========================
+# ATTENDANCE REPORT
+# =========================
 
 @app.route("/report")
 def report():
@@ -74,5 +102,14 @@ def report():
     )
 
 
+# =========================
+# RUN FLASK
+# =========================
+
 if __name__ == "__main__":
-    app.run(debug=True)
+
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=True
+    )
