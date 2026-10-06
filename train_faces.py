@@ -2,45 +2,59 @@ import face_recognition
 import os
 import pickle
 
-dataset_path = "dataset"
-encodings = []
-names = []
 
-for student_id in os.listdir(dataset_path):
+def train_faces():
 
-    student_folder = os.path.join(dataset_path, student_id)
+    known_encodings = []
+    known_registers = []
 
-    if not os.path.isdir(student_folder):
-        continue
+    dataset_folder = "dataset"
 
-    for image_name in os.listdir(student_folder):
+    for register_no in os.listdir(dataset_folder):
 
-        image_path = os.path.join(student_folder, image_name)
+        student_folder = os.path.join(
+            dataset_folder,
+            register_no
+        )
 
-        image = face_recognition.load_image_file(image_path)
-
-        face_locations = face_recognition.face_locations(image)
-
-        if len(face_locations) == 0:
-            print("No face found:", image_name)
+        if not os.path.isdir(student_folder):
             continue
 
-        face_encoding = face_recognition.face_encodings(
-            image,
-            face_locations
-        )[0]
+        for image_name in os.listdir(student_folder):
 
-        encodings.append(face_encoding)
-        names.append(student_id)
+            image_path = os.path.join(
+                student_folder,
+                image_name
+            )
 
-        print("Encoded:", student_id, image_name)
+            image = face_recognition.load_image_file(
+                image_path
+            )
 
-data = {
-    "encodings": encodings,
-    "names": names
-}
+            encodings = face_recognition.face_encodings(
+                image
+            )
 
-with open("encodings/data.pkl", "wb") as file:
-    pickle.dump(data, file)
+            if len(encodings) > 0:
 
-print("Training completed!")
+                known_encodings.append(encodings[0])
+
+                known_registers.append(
+                    register_no
+                )
+
+    data = {
+        "encodings": known_encodings,
+        "registers": known_registers
+    }
+
+    os.makedirs("encodings", exist_ok=True)
+
+    with open(
+        "encodings/encodings.pkl",
+        "wb"
+    ) as file:
+
+        pickle.dump(data, file)
+
+    print("Face training completed!")

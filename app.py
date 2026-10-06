@@ -1,4 +1,9 @@
-from flask import Flask, render_template, request, redirect
+from flask import (
+    Flask,
+    render_template,
+    request,
+    redirect
+)
 
 from database import (
     create_database,
@@ -8,19 +13,33 @@ from database import (
 
 from report import get_attendance_report
 
+from face_recognition_opencv import (
+    recognize_and_mark_attendance
+)
+
+import os
+import base64
+import re
+
 
 app = Flask(__name__)
 
 
-# =========================
-# CREATE DATABASE
-# =========================
-
+# Create database and tables
 create_database()
 
 
+# Face image folder
+FACE_FOLDER = "faces"
+
+os.makedirs(
+    FACE_FOLDER,
+    exist_ok=True
+)
+
+
 # =========================
-# HOME / DASHBOARD
+# DASHBOARD
 # =========================
 
 @app.route("/")
@@ -35,22 +54,45 @@ def home():
 
 
 # =========================
-# STUDENT REGISTRATION
+# REGISTER STUDENT
 # =========================
 
-@app.route("/register", methods=["GET", "POST"])
+@app.route(
+    "/register",
+    methods=["GET", "POST"]
+)
 def register():
 
     if request.method == "POST":
 
         name = request.form["name"]
-        register_no = request.form["register_no"]
-        department = request.form["department"]
-        year = request.form["year"]
-        semester = request.form["semester"]
-        email = request.form["email"]
-        phone = request.form["phone"]
 
+        register_no = request.form[
+            "register_no"
+        ]
+
+        department = request.form[
+            "department"
+        ]
+
+        year = request.form[
+            "year"
+        ]
+
+        semester = request.form[
+            "semester"
+        ]
+
+        email = request.form[
+            "email"
+        ]
+
+        phone = request.form[
+            "phone"
+        ]
+
+
+        # Save student details
         add_student(
             name,
             register_no,
@@ -60,6 +102,75 @@ def register():
             email,
             phone
         )
+
+
+        # Get captured face image
+        face_data = request.form.get(
+            "face_captured",
+            ""
+        )
+
+
+        if face_data:
+
+            try:
+
+                # Remove base64 header
+                image_data = re.sub(
+                    "^data:image/.+;base64,",
+                    "",
+                    face_data
+                )
+
+                # Decode image
+                image_bytes = base64.b64decode(
+                    image_data
+                )
+
+
+                # Make register number safe
+                safe_register_no = re.sub(
+                    r"[^a-zA-Z0-9_-]",
+                    "_",
+                    register_no
+                )
+
+
+                # Save face image
+                filename = (
+                    safe_register_no +
+                    ".jpg"
+                )
+
+                filepath = os.path.join(
+                    FACE_FOLDER,
+                    filename
+                )
+
+
+                with open(
+                    filepath,
+                    "wb"
+                ) as file:
+
+                    file.write(
+                        image_bytes
+                    )
+
+
+                print(
+                    "Face image saved:",
+                    filepath
+                )
+
+
+            except Exception as error:
+
+                print(
+                    "Face image save error:",
+                    error
+                )
+
 
         return redirect("/")
 
@@ -82,29 +193,68 @@ def attendance_page():
 
 
 # =========================
-# RECEIVE CAMERA PHOTO
+# CAPTURE + RECOGNIZE FACE
 # =========================
 
-@app.route("/capture-attendance", methods=["POST"])
+@app.route(
+    "/capture-attendance",
+    methods=["POST"]
+)
 def capture_attendance():
 
-    photo = request.files.get("photo")
+    photo = request.files.get(
+        "photo"
+    )
 
 
+    # Check photo
     if photo is None:
 
         return {
-            "message": "No photo received."
+            "success": False,
+            "message":
+                "No photo received."
         }, 400
 
 
-    # Save captured photo
-    photo.save("attendance_photo.jpg")
+    # Temporary attendance photo
+    photo_path = (
+        "attendance_photo.jpg"
+    )
 
 
-    return {
-        "message": "Photo captured successfully!"
-    }
+    try:
+
+        # Save captured image
+        photo.save(
+            photo_path
+        )
+
+
+        # Recognize face
+        result = (
+            recognize_and_mark_attendance(
+                photo_path
+            )
+        )
+
+
+        return result
+
+
+    except Exception as error:
+
+        print(
+            "Attendance error:",
+            error
+        )
+
+        return {
+            "success": False,
+            "message":
+                "An error occurred while "
+                "processing attendance."
+        }, 500
 
 
 # =========================
@@ -114,7 +264,9 @@ def capture_attendance():
 @app.route("/report")
 def report():
 
-    records = get_attendance_report()
+    records = (
+        get_attendance_report()
+    )
 
     return render_template(
         "report.html",

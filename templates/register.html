@@ -1,106 +1,427 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
 
-    <title>Student Registration</title>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Register Student</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 25px;
+        }
+
+        .container {
+            background: white;
+            max-width: 650px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 7px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        video {
+            width: 450px;
+            max-width: 100%;
+            height: auto;
+            margin-top: 15px;
+            border: 3px solid #222;
+            border-radius: 10px;
+            background: black;
+        }
+
+        button {
+            padding: 12px 22px;
+            margin: 10px 5px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .camera-btn {
+            background: #007bff;
+            color: white;
+        }
+
+        .capture-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .register-btn {
+            background: #6f42c1;
+            color: white;
+            width: 90%;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        #photoStatus {
+            font-weight: bold;
+            margin: 15px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+        }
+
+    </style>
 
 </head>
 
+
 <body>
 
-<h1>Student Registration</h1>
+<div class="container">
 
-<form method="POST">
+    <h1>Register Student</h1>
 
-    <label>Student Name</label>
-    <br>
 
-    <input
-        type="text"
-        name="name"
-        required
+    <!-- =========================
+         STUDENT DETAILS
+    ========================== -->
+
+    <form
+        action="/register"
+        method="POST"
+        onsubmit="return checkFace()"
     >
 
-    <br><br>
+        <input
+            type="text"
+            name="name"
+            placeholder="Student Name"
+            required
+        >
+
+        <input
+            type="text"
+            name="register_no"
+            placeholder="Register Number"
+            required
+        >
+
+        <input
+            type="text"
+            name="department"
+            placeholder="Department"
+            required
+        >
+
+        <input
+            type="text"
+            name="year"
+            placeholder="Year"
+            required
+        >
+
+        <input
+            type="text"
+            name="semester"
+            placeholder="Semester"
+            required
+        >
+
+        <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            required
+        >
+
+        <input
+            type="text"
+            name="phone"
+            placeholder="Phone Number"
+            required
+        >
 
 
-    <label>Register Number</label>
-    <br>
+        <!-- =========================
+             FACE CAPTURE
+        ========================== -->
 
-    <input
-        type="text"
-        name="register_no"
-        required
+        <h2>Capture Face</h2>
+
+        <p>
+            Allow camera access and look directly at the camera.
+        </p>
+
+
+        <video
+            id="video"
+            autoplay
+            playsinline
+        ></video>
+
+
+        <br>
+
+
+        <button
+            type="button"
+            class="camera-btn"
+            onclick="startCamera()"
+        >
+            Start Camera
+        </button>
+
+
+        <button
+            type="button"
+            class="capture-btn"
+            onclick="capturePhoto()"
+        >
+            Capture Face
+        </button>
+
+
+        <p id="photoStatus">
+            Face not captured
+        </p>
+
+
+        <!-- Hidden canvas -->
+
+        <canvas
+            id="canvas"
+            style="display:none;"
+        ></canvas>
+
+
+        <!-- Captured face image -->
+
+        <input
+            type="hidden"
+            name="face_captured"
+            id="face_captured"
+            value=""
+        >
+
+
+        <br>
+
+
+        <!-- Register -->
+
+        <button
+            type="submit"
+            class="register-btn"
+        >
+            Register Student
+        </button>
+
+    </form>
+
+
+    <a
+        href="/"
+        class="back"
     >
+        Back to Dashboard
+    </a>
 
-    <br><br>
-
-
-    <label>Department</label>
-    <br>
-
-    <input
-        type="text"
-        name="department"
-        required
-    >
-
-    <br><br>
+</div>
 
 
-    <label>Year</label>
-    <br>
 
-    <select name="year">
+<script>
 
-        <option>1</option>
-        <option>2</option>
-        <option>3</option>
-        <option>4</option>
+    const video =
+        document.getElementById("video");
 
-    </select>
+    const canvas =
+        document.getElementById("canvas");
 
-    <br><br>
+    const status =
+        document.getElementById("photoStatus");
 
-
-    <label>Semester</label>
-    <br>
-
-    <input
-        type="text"
-        name="semester"
-    >
-
-    <br><br>
+    const faceCaptured =
+        document.getElementById("face_captured");
 
 
-    <label>Email</label>
-    <br>
-
-    <input
-        type="email"
-        name="email"
-    >
-
-    <br><br>
+    let cameraStream = null;
 
 
-    <label>Phone</label>
-    <br>
+    // =========================
+    // START CAMERA
+    // =========================
 
-    <input
-        type="text"
-        name="phone"
-    >
+    async function startCamera() {
 
-    <br><br>
+        try {
 
-    <button type="submit">
-        Register & Capture Face
-    </button>
+            cameraStream =
+                await navigator.mediaDevices.getUserMedia({
 
-</form>
+                    video: {
+                        facingMode: "user"
+                    },
+
+                    audio: false
+
+                });
+
+
+            video.srcObject =
+                cameraStream;
+
+
+            status.innerText =
+                "Camera started. Look at the camera.";
+
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+
+            status.innerText =
+                "Camera access denied or unavailable.";
+
+        }
+
+    }
+
+
+    // =========================
+    // CAPTURE FACE
+    // =========================
+
+    function capturePhoto() {
+
+
+        if (!video.srcObject) {
+
+            status.innerText =
+                "Please start the camera first.";
+
+            return;
+
+        }
+
+
+        if (
+            video.videoWidth === 0 ||
+            video.videoHeight === 0
+        ) {
+
+            status.innerText =
+                "Camera is not ready. Please wait.";
+
+            return;
+
+        }
+
+
+        canvas.width =
+            video.videoWidth;
+
+        canvas.height =
+            video.videoHeight;
+
+
+        const context =
+            canvas.getContext("2d");
+
+
+        context.drawImage(
+
+            video,
+
+            0,
+
+            0,
+
+            canvas.width,
+
+            canvas.height
+
+        );
+
+
+        // Convert photo to Base64
+
+        const imageData =
+            canvas.toDataURL(
+                "image/jpeg",
+                0.90
+            );
+
+
+        // Put image inside hidden input
+
+        faceCaptured.value =
+            imageData;
+
+
+        status.innerText =
+            "Face captured successfully!";
+
+
+        status.style.color =
+            "green";
+
+    }
+
+
+    // =========================
+    // CHECK BEFORE REGISTER
+    // =========================
+
+    function checkFace() {
+
+
+        if (
+            faceCaptured.value === ""
+        ) {
+
+            alert(
+                "Please start the camera and capture your face before registering."
+            );
+
+            return false;
+
+        }
+
+
+        return true;
+
+    }
+
+
+</script>
+
 
 </body>
 

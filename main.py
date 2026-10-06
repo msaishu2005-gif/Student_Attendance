@@ -1,55 +1,96 @@
-from database import create_tables
-import os
-import sys
-import subprocess
+from flask import Flask, render_template, request, redirect
 
-create_tables()
+from database import create_database
+from database import add_student
+from database import get_students
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-
-def run_program(filename):
-    file_path = os.path.join(BASE_DIR, filename)
-
-    if os.path.exists(file_path):
-        subprocess.run([sys.executable, file_path])
-    else:
-        print("File not found:", file_path)
+from face_capture import capture_faces
+from train_faces import train_faces
+from attendance import mark_attendance
+from report import get_attendance_report
 
 
-while True:
+app = Flask(__name__)
 
-    print("\n==============================")
-    print(" STUDENT ATTENDANCE SYSTEM")
-    print("==============================")
+# Database create
+create_database()
 
-    print("1. Register Student")
-    print("2. Capture Face")
-    print("3. Train Faces")
-    print("4. Start Attendance")
-    print("5. View Attendance Report")
-    print("6. Exit")
 
-    choice = input("Enter your choice: ")
+# Home
+@app.route("/")
+def home():
 
-    if choice == "1":
-        run_program("register_student.py")
+    students = get_students()
 
-    elif choice == "2":
-        run_program("face_capture.py")
+    return render_template(
+        "dashboard.html",
+        students=students
+    )
 
-    elif choice == "3":
-        run_program("train_faces.py")
 
-    elif choice == "4":
-        run_program("face_recognition_attendance.py")
+# Student Registration
+@app.route(
+    "/register",
+    methods=["GET", "POST"]
+)
+def register():
 
-    elif choice == "5":
-        run_program("report.py")
+    if request.method == "POST":
 
-    elif choice == "6":
-        print("Thank you!")
-        break
+        name = request.form["name"]
+        register_no = request.form["register_no"]
+        department = request.form["department"]
+        year = request.form["year"]
+        semester = request.form["semester"]
+        email = request.form["email"]
+        phone = request.form["phone"]
 
-    else:
-        print("Invalid choice")
+        add_student(
+            name,
+            register_no,
+            department,
+            year,
+            semester,
+            email,
+            phone
+        )
+
+        # Face capture
+        capture_faces(register_no)
+
+        # Train faces
+        train_faces()
+
+        return redirect("/")
+
+    return render_template(
+        "register.html"
+    )
+
+
+# Attendance
+@app.route("/attendance")
+def attendance_page():
+
+    mark_attendance()
+
+    return redirect("/report")
+
+
+# Report
+@app.route("/report")
+def report():
+
+    records = get_attendance_report()
+
+    return render_template(
+        "report.html",
+        records=records
+    )
+
+
+if __name__ == "__main__":
+
+    app.run(
+        debug=True
+    )

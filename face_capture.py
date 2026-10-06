@@ -1,48 +1,49 @@
 import cv2
 import os
 
-student_id = input("Enter Student ID: ").strip()
 
-folder = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)),
-    "dataset",
-    student_id
-)
+def capture_faces(register_no):
 
-os.makedirs(folder, exist_ok=True)
+    folder = f"dataset/{register_no}"
 
-camera = cv2.VideoCapture(0)
+    os.makedirs(folder, exist_ok=True)
 
-if not camera.isOpened():
-    print("Error: Could not open camera.")
-    exit()
+    camera = cv2.VideoCapture(0)
 
-count = 0
+    count = 0
 
-while True:
-    ret, frame = camera.read()
+    print("Camera started...")
+    print("Press Q to stop")
 
-    if not ret:
-        print("Error: Could not read frame.")
-        break
+    while True:
 
-    cv2.imshow("Face Capture", frame)
+        ret, frame = camera.read()
 
-    key = cv2.waitKey(1) & 0xFF
+        if not ret:
+            break
 
-    if key == ord('c'):
-        filename = os.path.join(folder, f"image{count}.jpg")
+        cv2.imshow("Face Capture", frame)
 
-        cv2.imwrite(filename, frame)
+        key = cv2.waitKey(1)
 
-        print("Image saved:", filename)
+        # S press ചെയ്യുമ്പോൾ photo save ചെയ്യും
+        if key == ord("s"):
 
-        count += 1
+            count += 1
 
-    elif key == ord('q'):
-        break
+            filename = f"{folder}/{count}.jpg"
 
-camera.release()
-cv2.destroyAllWindows()
+            cv2.imwrite(filename, frame)
 
-print("Face capture completed.")
+            print("Saved:", filename)
+
+            if count == 5:
+                break
+
+        elif key == ord("q"):
+            break
+
+    camera.release()
+    cv2.destroyAllWindows()
+
+    print("Face capture completed!")

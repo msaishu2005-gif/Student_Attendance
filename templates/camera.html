@@ -23,6 +23,12 @@
             font-size: 16px;
             cursor: pointer;
         }
+
+        #message {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
     </style>
 </head>
 
@@ -32,12 +38,17 @@
 
     <p>Allow camera access and look at the camera.</p>
 
-    <video id="video" autoplay></video>
+    <video id="video" autoplay playsinline></video>
 
     <br>
 
-    <button onclick="startCamera()">Start Camera</button>
-    <button onclick="capturePhoto()">Capture</button>
+    <button onclick="startCamera()">
+        Start Camera
+    </button>
+
+    <button onclick="capturePhoto()">
+        Capture
+    </button>
 
     <canvas id="canvas" style="display:none;"></canvas>
 
@@ -48,61 +59,91 @@
     <a href="/">Back to Dashboard</a>
 
 
-    <script>
+<script>
 
-        const video = document.getElementById("video");
-        const canvas = document.getElementById("canvas");
-        const message = document.getElementById("message");
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const message = document.getElementById("message");
 
-        async function startCamera() {
+let cameraStream = null;
+
+
+async function startCamera() {
+
+    try {
+
+        cameraStream =
+            await navigator.mediaDevices.getUserMedia({
+                video: true,
+                audio: false
+            });
+
+        video.srcObject = cameraStream;
+
+        message.innerText =
+            "Camera started successfully.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        message.innerText =
+            "Camera access denied or unavailable.";
+    }
+}
+
+
+async function capturePhoto() {
+
+    if (!video.srcObject) {
+
+        message.innerText =
+            "Please start the camera first.";
+
+        return;
+    }
+
+
+    if (
+        video.videoWidth === 0 ||
+        video.videoHeight === 0
+    ) {
+
+        message.innerText =
+            "Camera is not ready. Please wait.";
+
+        return;
+    }
+
+
+    message.innerText =
+        "Processing face...";
+
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+
+    const context =
+        canvas.getContext("2d");
+
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+
+    canvas.toBlob(
+        async function(blob) {
 
             try {
 
-                const stream =
-                    await navigator.mediaDevices.getUserMedia({
-                        video: true
-                    });
-
-                video.srcObject = stream;
-
-                message.innerText = "Camera started successfully.";
-
-            } catch (error) {
-
-                message.innerText =
-                    "Camera access denied or unavailable.";
-
-                console.error(error);
-            }
-        }
-
-
-        function capturePhoto() {
-
-            if (!video.srcObject) {
-
-                message.innerText =
-                    "Please start the camera first.";
-
-                return;
-            }
-
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-
-            const context = canvas.getContext("2d");
-
-            context.drawImage(
-                video,
-                0,
-                0,
-                canvas.width,
-                canvas.height
-            );
-
-            canvas.toBlob(async function(blob) {
-
-                const formData = new FormData();
+                const formData =
+                    new FormData();
 
                 formData.append(
                     "photo",
@@ -110,20 +151,46 @@
                     "attendance.jpg"
                 );
 
+
                 const response =
-                    await fetch("/capture-attendance", {
-                        method: "POST",
-                        body: formData
-                    });
+                    await fetch(
+                        "/capture-attendance",
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
 
-                const result = await response.json();
 
-                message.innerText = result.message;
+                const result =
+                    await response.json();
 
-            }, "image/jpeg");
-        }
 
-    </script>
+                message.innerText =
+                    result.message;
+
+
+                console.log(
+                    "Recognition result:",
+                    result
+                );
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                message.innerText =
+                    "Error processing attendance.";
+            }
+
+        },
+        "image/jpeg",
+        0.90
+    );
+}
+
+</script>
 
 </body>
 </html>

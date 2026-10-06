@@ -1,10 +1,26 @@
 from database import add_student
 
-student_id = input("Enter Student ID: ")
-name = input("Enter Student Name: ")
-department = input("Enter Department: ")
-year = input("Enter Year: ")
 
-add_student(student_id, name, department, year)
+def register_student():
 
-print("Student registered successfully!")
+    print("\n--- Student Registration ---")
+
+    name = input("Student Name: ")
+    register_no = input("Register Number: ")
+    department = input("Department: ")
+    year = input("Year: ")
+    semester = input("Semester: ")
+    email = input("Email: ")
+    phone = input("Phone: ")
+
+    add_student(
+        name,
+        register_no,
+        department,
+        year,
+        semester,
+        email,
+        phone
+    )
+
+    print("\nStudent registered successfully!")
