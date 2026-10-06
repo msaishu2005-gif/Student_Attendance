@@ -1,25 +1,40 @@
 import sqlite3
-import pandas as pd
 
-conn = sqlite3.connect("attendance.db")
+DATABASE = "attendance.db"
 
-query = """
-SELECT student_id, name, date, time, status
-FROM attendance
-"""
 
-data = pd.read_sql_query(query, conn)
+def get_attendance_report():
 
-print("\nATTENDANCE REPORT")
-print("=================")
+    connection = sqlite3.connect(DATABASE)
+    cursor = connection.cursor()
 
-print(data)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS attendance (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER,
+            register_no TEXT,
+            name TEXT,
+            date TEXT,
+            time TEXT,
+            status TEXT
+        )
+    """)
 
-data.to_csv(
-    "attendance_report.csv",
-    index=False
-)
+    connection.commit()
 
-print("\nReport saved as attendance_report.csv")
+    cursor.execute("""
+        SELECT
+            student_id,
+            name,
+            date,
+            time,
+            status
+        FROM attendance
+        ORDER BY date DESC, time DESC
+    """)
 
-conn.close()
+    records = cursor.fetchall()
+
+    connection.close()
+
+    return records
