@@ -4,9 +4,11 @@ DATABASE = "attendance.db"
 
 
 def create_database():
-    connection = sqlite3.connect(DATABASE, timeout=10)
+
+    connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
 
+    # Students table
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS students (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -20,9 +22,11 @@ def create_database():
         )
     """)
 
+    # Attendance table
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS attendance (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER,
             register_no TEXT,
             name TEXT,
             date TEXT,
@@ -35,19 +39,22 @@ def create_database():
     connection.close()
 
 
-def add_student(name, register_no, department,
-                year, semester, email, phone):
+def add_student(
+    name,
+    register_no,
+    department,
+    year,
+    semester,
+    email,
+    phone
+):
 
-    connection = sqlite3.connect(DATABASE, timeout=10)
+    connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
 
-    try:
-        cursor.execute("""
-            INSERT INTO students
-            (name, register_no, department, year,
-             semester, email, phone)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (
+    cursor.execute("""
+        INSERT INTO students
+        (
             name,
             register_no,
             department,
@@ -55,23 +62,34 @@ def add_student(name, register_no, department,
             semester,
             email,
             phone
-        ))
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+        name,
+        register_no,
+        department,
+        year,
+        semester,
+        email,
+        phone
+    ))
 
-        connection.commit()
-
-    finally:
-        connection.close()
+    connection.commit()
+    connection.close()
 
 
 def get_students():
 
-    connection = sqlite3.connect(DATABASE, timeout=10)
+    connection = sqlite3.connect(DATABASE)
     cursor = connection.cursor()
 
-    try:
-        cursor.execute("SELECT * FROM students")
-        students = cursor.fetchall()
-        return students
+    cursor.execute("""
+        SELECT *
+        FROM students
+    """)
 
-    finally:
-        connection.close()
+    students = cursor.fetchall()
+
+    connection.close()
+
+    return students
