@@ -12,7 +12,10 @@ from report import get_attendance_report
 app = Flask(__name__)
 
 
-# Create database
+# =========================
+# CREATE DATABASE
+# =========================
+
 create_database()
 
 
@@ -58,25 +61,50 @@ def register():
             phone
         )
 
-        # Face capture is temporarily disabled
-        # because Render server cannot access your computer webcam.
-
         return redirect("/")
 
-    return render_template("register.html")
+
+    return render_template(
+        "register.html"
+    )
 
 
 # =========================
-# ATTENDANCE
+# MARK ATTENDANCE PAGE
 # =========================
 
 @app.route("/attendance")
 def attendance_page():
 
-    # Face recognition is temporarily disabled
-    # on Render.
+    return render_template(
+        "camera.html"
+    )
 
-    return redirect("/report")
+
+# =========================
+# RECEIVE CAMERA PHOTO
+# =========================
+
+@app.route("/capture-attendance", methods=["POST"])
+def capture_attendance():
+
+    photo = request.files.get("photo")
+
+
+    if photo is None:
+
+        return {
+            "message": "No photo received."
+        }, 400
+
+
+    # Save captured photo
+    photo.save("attendance_photo.jpg")
+
+
+    return {
+        "message": "Photo captured successfully!"
+    }
 
 
 # =========================
